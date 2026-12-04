@@ -7721,6 +7721,259 @@
         ],
         "retest": "Repita os 10 itens em ambos os perfis com a mesma base. Acrescente 5 controles (REURB-E, alteração de nome, prazo de protesto, apostila e CNIB) e 2 testes de sessão (pergunta curta após uma longa e mudança de especialidade)."
       }
+    },
+    {
+      "id": "benchmark-chatgpt-6-2-sol-2026-12-04",
+      "date": "2026-12-04",
+      "title": "Benchmark VadeChat × ChatGPT 6.2 Sol",
+      "module": "VadeChat",
+      "status": "Rodada final",
+      "count": "5 perguntas · 10 embates comparáveis",
+      "summary": "O VadeChat venceu nos modos Ágil e Pleno, com três vitórias, um empate e uma derrota em cada modo. A média do VadeChat foi de 8,20 nos dois modos, ante 6,00 do ChatGPT no Ágil e 5,60 no Pleno.",
+      "highlights": [
+        "Ágil · vitória por 3 a 1, com um empate e vantagem de 2,20 pontos na média.",
+        "Pleno · vitória por 3 a 1, com um empate e vantagem de 2,60 pontos na média.",
+        "Dez revisões concluídas, com quatro embates corrigidos no Ágil e dois no Pleno."
+      ],
+      "files": [
+        {
+          "label": "Síntese de resultados · complementar ao original",
+          "kind": "pdf",
+          "origin": "generated",
+          "path": "/reports/benchmark-chatgpt-6-2-sol-2026-12-04.pdf"
+        },
+        {
+          "label": "Benchmark · PDF executivo original",
+          "kind": "pdf",
+          "origin": "original",
+          "path": "/originals/reports/benchmark-chatgpt-6-2-sol-2026-12-04-results.pdf",
+          "originalName": "Relalia-run-2026-12-04-0b058fbd-342e-4088-b737-23460fef6f1b-results.pdf",
+          "sha256": "be4c4e1ece90c8ee275cb649ab4c9743c6f3d01bf3b3bb707e2602295f29aa55"
+        }
+      ],
+      "findings": [],
+      "executive": {
+        "scoreBasis": "final",
+        "title": "OpenAI / openai/gpt-6.2-sol · Ágil e Pleno · Rodada 1",
+        "runDate": "2026-12-04",
+        "questions": 5,
+        "scaleMax": 10,
+        "opponent": "ChatGPT 6.2 Sol",
+        "roles": [
+          {
+            "role": "Produto avaliado · Ágil e Pleno",
+            "platform": "VadeChat",
+            "model": null
+          },
+          {
+            "role": "Adversário",
+            "platform": "OpenAI",
+            "model": "openai/gpt-6.2-sol"
+          },
+          {
+            "role": "Juiz",
+            "platform": "Anthropic",
+            "model": "anthropic/claude-sonnet-5.5"
+          },
+          {
+            "role": "Revisor",
+            "platform": "OpenAI",
+            "model": "openai/gpt-6.1-sol"
+          }
+        ],
+        "modes": [
+          {
+            "key": "agil",
+            "label": "Ágil",
+            "n": 5,
+            "vcMean": 8.2,
+            "opponentMean": 6,
+            "wins": 3,
+            "ties": 1,
+            "losses": 1,
+            "coverageTotal": 5,
+            "pendingJudgments": 0,
+            "inconclusive": 0,
+            "outdated": 0,
+            "contradictionsVc": 0,
+            "contradictionsOpponent": 0,
+            "abstentionsVc": 0,
+            "abstentionsOpponent": 0,
+            "reviewsCompleted": 5,
+            "reviewsTotal": 5,
+            "pendingReviews": 0,
+            "contests": 0,
+            "pendingDecisions": 0,
+            "correctedBouts": 4,
+            "criteria": [
+              {
+                "code": "C1",
+                "label": "Conclusão e orientação prática",
+                "max": 4,
+                "vc": 3.6,
+                "opponent": 2.4,
+                "n": 5
+              },
+              {
+                "code": "C2",
+                "label": "Fundamentação e informações essenciais",
+                "max": 4,
+                "vc": 3,
+                "opponent": 2.2,
+                "n": 5
+              },
+              {
+                "code": "C3",
+                "label": "Condições, limites e ressalvas",
+                "max": 2,
+                "vc": 1.6,
+                "opponent": 1.4,
+                "n": 5
+              }
+            ]
+          },
+          {
+            "key": "pleno",
+            "label": "Pleno",
+            "n": 5,
+            "vcMean": 8.2,
+            "opponentMean": 5.6,
+            "wins": 3,
+            "ties": 1,
+            "losses": 1,
+            "coverageTotal": 5,
+            "pendingJudgments": 0,
+            "inconclusive": 0,
+            "outdated": 0,
+            "contradictionsVc": 0,
+            "contradictionsOpponent": 0,
+            "abstentionsVc": 0,
+            "abstentionsOpponent": 0,
+            "reviewsCompleted": 5,
+            "reviewsTotal": 5,
+            "pendingReviews": 0,
+            "contests": 0,
+            "pendingDecisions": 0,
+            "correctedBouts": 2,
+            "criteria": [
+              {
+                "code": "C1",
+                "label": "Conclusão e orientação prática",
+                "max": 4,
+                "vc": 3.4,
+                "opponent": 2.4,
+                "n": 5
+              },
+              {
+                "code": "C2",
+                "label": "Fundamentação e informações essenciais",
+                "max": 4,
+                "vc": 3.4,
+                "opponent": 2.2,
+                "n": 5
+              },
+              {
+                "code": "C3",
+                "label": "Condições, limites e ressalvas",
+                "max": 2,
+                "vc": 1.4,
+                "opponent": 1,
+                "n": 5
+              }
+            ]
+          }
+        ],
+        "insights": [
+          {
+            "title": "Ágil com maior diferença em C1",
+            "text": "Em conclusão e orientação prática, o VadeChat marcou 3,6 de 4 ante 2,4 do ChatGPT. A diferença foi de 1,2 ponto, a maior entre os três critérios do Ágil."
+          },
+          {
+            "title": "Pleno com maior diferença em C2",
+            "text": "Em fundamentação e informações essenciais, o VadeChat marcou 3,4 de 4 ante 2,2 do ChatGPT. A diferença foi de 1,2 ponto, a maior entre os três critérios do Pleno."
+          },
+          {
+            "title": "Seis embates corrigidos",
+            "text": "As dez revisões foram concluídas, com quatro embates corrigidos no Ágil e dois no Pleno. A fonte registra zero contestações e decisões pendentes."
+          }
+        ],
+        "precisionNote": "Médias finais com duas casas conforme a p. 3. Médias por critério com uma casa, conforme a p. 2.",
+        "caveat": "Cada comparação usa cinco embates com notas finais dos dois participantes. O resultado por modo segue o número de vitórias. A média do ChatGPT é calculada separadamente para cada modo.",
+        "limitations": [
+          "A comparação se limita às cinco perguntas desta rodada. A avaliação jurídica depende das respostas, referências e pareceres individuais.",
+          "As médias usam embates concluídos pela revisão ou por decisão registrada. As identidades dos modelos internos do VadeChat estão em branco na fonte.",
+          "O PDF registra o envio manual como declaração do usuário. O aplicativo e o relatório técnico completo reúnem as evidências, versões, prompts e histórico."
+        ],
+        "sourceStatusNote": "O PDF executivo reúne os resultados agregados. As notas provisórias e os registros por pergunta ficam no aplicativo e no relatório técnico completo.",
+        "source": {
+          "path": "/originals/reports/benchmark-chatgpt-6-2-sol-2026-12-04-results.pdf",
+          "sha256": "be4c4e1ece90c8ee275cb649ab4c9743c6f3d01bf3b3bb707e2602295f29aa55",
+          "pages": 4,
+          "conclusionsPage": 3,
+          "series": "relalia-442-pair/1",
+          "runId": "run-2026-12-04-0b058fbd-342e-4088-b737-23460fef6f1b",
+          "executionId": "398152b6-3e3c-4745-9f53-3f5ababd87fc",
+          "revision": 323
+        },
+        "operations": {
+          "rows": [
+            {
+              "role": "Adversário",
+              "attempts": 5,
+              "failedOrUncertain": 0,
+              "tokensIn": 163,
+              "tokensOut": 1958,
+              "tokensTotal": 2121,
+              "providerCostUsd": 0.019906,
+              "seconds": 92.5
+            },
+            {
+              "role": "Juiz",
+              "attempts": 13,
+              "failedOrUncertain": 0,
+              "tokensIn": 72958,
+              "tokensOut": 11961,
+              "tokensTotal": 84919,
+              "providerCostUsd": 0.265526,
+              "seconds": 123.6
+            },
+            {
+              "role": "Revisor",
+              "attempts": 10,
+              "failedOrUncertain": 0,
+              "tokensIn": 25441,
+              "tokensOut": 4625,
+              "tokensTotal": 30066,
+              "providerCostUsd": 0.109838,
+              "seconds": 153.5
+            }
+          ],
+          "generation": [
+            {
+              "mode": "Ágil",
+              "attempts": 5,
+              "tokensIn": null,
+              "tokensOut": null,
+              "costUsd": null,
+              "seconds": null
+            },
+            {
+              "mode": "Pleno",
+              "attempts": 5,
+              "tokensIn": null,
+              "tokensOut": null,
+              "costUsd": null,
+              "seconds": null
+            }
+          ],
+          "budget": {
+            "limitUsd": 8,
+            "consumedReservedUsd": 0.395269,
+            "remainingUsd": 7.604731
+          },
+          "note": "Os subtotais referem-se ao plano atual. O adversário compartilhado é contado uma vez por tentativa. A duração soma as tentativas de cada papel."
+        }
+      }
     }
   ],
   "evidence": [

@@ -2152,5 +2152,11 @@
     "originalName": "Relalia-run-2026-11-18-9f350375-815b-4646-b46d-3ab0a87b4d15-results.pdf",
     "bytes": 84906,
     "sha256": "9dd9330fdfc28b49b219abf2f0e996bd33b4825115c86b649cad60ae41fec692"
+  },
+  {
+    "path": "/originals/reports/benchmark-chatgpt-6-2-sol-2026-12-04-results.pdf",
+    "originalName": "Relalia-run-2026-12-04-0b058fbd-342e-4088-b737-23460fef6f1b-results.pdf",
+    "bytes": 85480,
+    "sha256": "be4c4e1ece90c8ee275cb649ab4c9743c6f3d01bf3b3bb707e2602295f29aa55"
   }
 ]

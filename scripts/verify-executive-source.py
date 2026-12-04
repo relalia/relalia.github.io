@@ -18,9 +18,37 @@ def source_value(value, digits=None):
     return re.escape(str(value) if digits is None else fmt(value, digits))
 
 
+def verify_score_row_by_wins(mode, overview, conclusions, coverage, judgments):
+    label = re.escape(mode['label'])
+    wins, ties, losses = (mode.get(key) for key in ('wins', 'ties', 'losses'))
+    assert all(count is not None for count in (wins, ties, losses)), f"Missing counts for {mode['label']}"
+    assert wins + ties + losses == mode['n'], f"Inconsistent record for {mode['label']}"
+    winner = 'Vitória do VadeChat' if wins > losses else 'Vitória do adversário' if losses > wins else 'Empate'
+    record = rf'{wins} vitórias?, {ties} empates? e {losses} derrotas?'
+    vc_mean, opponent_mean = mode['vcMean'], mode['opponentMean']
+    row = (rf"\b{label} {winner} {record} {source_value(vc_mean, 1)} / {source_value(opponent_mean, 1)} "
+           rf"{coverage} {re.escape(judgments)}\b")
+    assert re.search(row, overview), f"Score row differs from the source for {mode['label']}"
+    if vc_mean is not None and opponent_mean is not None:
+        conclusion = (rf"\b{label} · {winner}\. VadeChat com {record}\. Em {mode['n']} embates?, "
+                      rf"média {source_value(vc_mean, 2)} contra {source_value(opponent_mean, 2)}\.")
+        assert re.search(conclusion, conclusions), f"Conclusion differs from the source for {mode['label']}"
+
+
 def verify_score_row(mode, overview, conclusions):
     counts = tuple(mode.get(key) for key in ('wins', 'ties', 'losses'))
     means = (mode['vcMean'], mode['opponentMean'])
+    planned = mode['coverageTotal']
+    coverage = re.escape(f"{mode['n']}/{planned}")
+    if planned:
+        coverage += re.escape(f" ({mode['n']/planned:.0%})")
+    else:
+        coverage += r'(?: \(0%\))?'
+    judgments = f"{mode['pendingJudgments']} / {mode['inconclusive']} / {mode['outdated']}"
+    if 'Resultado por vitórias' in overview:
+        verify_score_row_by_wins(mode, overview, conclusions, coverage, judgments)
+        return
+
     if all(value is not None for value in (*means, *counts)):
         match = re.search(rf"{re.escape(mode['label'])}: média ([\d,]+) contra ([\d,]+) em (\d+) embates; (\d+) vitórias?, (\d+) empates? e (\d+) derrotas?", conclusions)
         assert match, mode['label']
@@ -32,13 +60,6 @@ def verify_score_row(mode, overview, conclusions):
     record = ' / '.join(source_value(count) for count in counts)
     if all(count is None for count in counts):
         record = rf'(?:{record}|{UNAVAILABLE})'
-    planned = mode['coverageTotal']
-    coverage = re.escape(f"{mode['n']}/{planned}")
-    if planned:
-        coverage += re.escape(f" ({mode['n']/planned:.0%})")
-    else:
-        coverage += r'(?: \(0%\))?'
-    judgments = f"{mode['pendingJudgments']} / {mode['inconclusive']} / {mode['outdated']}"
     row = (rf"\b{re.escape(mode['label'])} {source_value(means[0], 1)} / {source_value(means[1], 1)} "
            rf"{record} {coverage} {re.escape(judgments)}\b")
     assert re.search(row, overview), f"Score row differs from the source for {mode['label']}"
@@ -51,7 +72,8 @@ def verify(report):
     assert original['origin'] == 'original' and original['sha256'] == data['source']['sha256']
     pages = [compact(p.extract_text()) for p in PdfReader(path).pages]
     assert len(pages) == data['source']['pages']
-    conclusions = pages[data['source'].get('conclusionsPage',3)-1]
+    conclusions_index = data['source'].get('conclusionsPage',3)-1
+    conclusions = pages[conclusions_index]
     quality_page = pages[data['source'].get('qualityPage',2)-1]
     final_scores = 'Notas finais por modo' in pages[0]
     assert data.get('scoreBasis') == ('final' if final_scores else None), 'Score basis differs from the source'
@@ -123,8 +145,9 @@ def verify(report):
     assert abs(budget['limitUsd']-budget['consumedReservedUsd']-budget['remainingUsd']) < 1e-10
     for key in ['series','runId']:
         assert data['source'][key] in pages[0]
-    assert f"Execução {data['source']['executionId']}" in conclusions
-    assert re.search(rf"\brevisão {data['source']['revision']}\b", conclusions)
+    execution = re.escape(data['source']['executionId'])
+    revision = data['source']['revision']
+    assert re.search(rf"\bExecução {execution} · revisão {revision}\b", ' '.join(pages[conclusions_index:])), 'Execution or revision differs from the source'
     assert data['runDate'] in pages[0]
     if final_scores:
         assert 'As notas finais incluem as correções validadas.' in conclusions
