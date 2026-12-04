@@ -21,31 +21,45 @@ def source_value(value, digits=None):
 def verify_score_row_by_wins(mode, overview, conclusions, coverage, judgments):
     label = re.escape(mode['label'])
     wins, ties, losses = (mode.get(key) for key in ('wins', 'ties', 'losses'))
-    assert all(count is not None for count in (wins, ties, losses)), f"Missing counts for {mode['label']}"
-    assert wins + ties + losses == mode['n'], f"Inconsistent record for {mode['label']}"
-    winner = 'Vitória do VadeChat' if wins > losses else 'Vitória do adversário' if losses > wins else 'Empate'
-    record = rf'{wins} vitórias?, {ties} empates? e {losses} derrotas?'
+    comparable = mode['n']
     vc_mean, opponent_mean = mode['vcMean'], mode['opponentMean']
-    row = (rf"\b{label} {winner} {record} {source_value(vc_mean, 1)} / {source_value(opponent_mean, 1)} "
+    means = f'{source_value(vc_mean, 1)} / {source_value(opponent_mean, 1)}'
+    if not comparable:
+        assert all(count in (None, 0) for count in (wins, ties, losses)) and vc_mean is None and opponent_mean is None
+        assert re.search(rf'\b{label} Sem embates comparáveis {means} {coverage} {re.escape(judgments)}\b', overview), mode['label']
+        assert re.search(rf'\b{label} · nenhum embate comparável\.', conclusions), mode['label']
+        return
+
+    assert all(count is not None for count in (wins, ties, losses)), f"Missing counts for {mode['label']}"
+    assert wins + ties + losses == comparable, f"Inconsistent record for {mode['label']}"
+    winner = 'Vitória do VadeChat' if wins > losses else 'Vitória do adversário' if losses > wins else 'Empate'
+    qualifier = r'(?:(?:Cobertura parcial|Parcial) · )' if comparable < mode['coverageTotal'] else r'(?:Parcial · )?'
+    record = rf'{wins} vitórias?, {ties} empates? e {losses} derrotas?'
+    row = (rf"\b{label} (?P<outcome>{qualifier}{winner}) {record} {means} "
            rf"{coverage} {re.escape(judgments)}\b")
-    assert re.search(row, overview), f"Score row differs from the source for {mode['label']}"
-    if vc_mean is not None and opponent_mean is not None:
-        conclusion = (rf"\b{label} · {winner}\. VadeChat com {record}\. Em {mode['n']} embates?, "
-                      rf"média {source_value(vc_mean, 2)} contra {source_value(opponent_mean, 2)}\.")
-        assert re.search(conclusion, conclusions), f"Conclusion differs from the source for {mode['label']}"
+    match = re.search(row, overview)
+    assert match, f"Score row differs from the source for {mode['label']}"
+    conclusion = (rf"\b{label} · {re.escape(match['outcome'])}\. VadeChat com {record}\. Em {comparable} embates?, "
+                  r"média (\d+,\d{2}) contra (\d+,\d{2})\.")
+    exact = re.search(conclusion, conclusions)
+    assert exact and tuple(map(num, exact.groups())) == (vc_mean, opponent_mean), f"Conclusion differs from the source for {mode['label']}"
 
 
 def verify_score_row(mode, overview, conclusions):
     counts = tuple(mode.get(key) for key in ('wins', 'ties', 'losses'))
     means = (mode['vcMean'], mode['opponentMean'])
+    by_wins = 'Modo Resultado por vitórias Média V / A Cobertura' in overview
     planned = mode['coverageTotal']
     coverage = re.escape(f"{mode['n']}/{planned}")
     if planned:
-        coverage += re.escape(f" ({mode['n']/planned:.0%})")
+        percent = fmt(mode['n'] * 100 / planned).removesuffix(',0') if by_wins else f"{mode['n']/planned:.0%}".removesuffix('%')
+        coverage += re.escape(f' ({percent}%)')
+    elif by_wins:
+        coverage += rf' \({UNAVAILABLE}\)'
     else:
         coverage += r'(?: \(0%\))?'
     judgments = f"{mode['pendingJudgments']} / {mode['inconclusive']} / {mode['outdated']}"
-    if 'Resultado por vitórias' in overview:
+    if by_wins:
         verify_score_row_by_wins(mode, overview, conclusions, coverage, judgments)
         return
 
@@ -70,16 +84,16 @@ def verify(report):
     assert hashlib.sha256(path.read_bytes()).hexdigest() == data['source']['sha256']
     original = next(file for file in report['files'] if file['path'] == data['source']['path'])
     assert original['origin'] == 'original' and original['sha256'] == data['source']['sha256']
-    pages = [compact(p.extract_text()) for p in PdfReader(path).pages]
+    pages = [re.sub(r' Relalia Run App · \d+ / \d+$', '', compact(p.extract_text())) for p in PdfReader(path).pages]
     assert len(pages) == data['source']['pages']
     conclusions_index = data['source'].get('conclusionsPage',3)-1
-    conclusions = pages[conclusions_index]
+    conclusions = ' '.join(pages[conclusions_index:])
     quality_page = pages[data['source'].get('qualityPage',2)-1]
     final_scores = 'Notas finais por modo' in pages[0]
     assert data.get('scoreBasis') == ('final' if final_scores else None), 'Score basis differs from the source'
     if final_scores:
         assert data['title'] in pages[0]
-        status = re.search(rf"\bRodada (final|parcial) · {data['questions']} perguntas ·", pages[0])
+        status = re.search(rf"\bRodada (final|parcial) · {data['questions']} perguntas? ·", pages[0])
         assert status, 'Status or question count missing from the source'
         if report['status'] == 'Execução finalizada':
             assert data.get('completionNote') and data.get('sourceStatusNote'), 'Document the confirmed completion and the source status'
@@ -103,8 +117,10 @@ def verify(report):
         verify_score_row(mode, pages[0], conclusions)
         if final_scores:
             corrected = corrected_label(mode['correctedBouts'])
-            assert f"{mode['label']} · {mode['n']}/{mode['coverageTotal']} embates com nota final · {corrected}" in pages[0]
-            assert f"{mode['label']} · {corrected} · {mode['pendingDecisions']} decisões pendentes" in quality_page
+            bouts = 'embate' if mode['n'] == 1 else 'embates'
+            decisions = 'decisão pendente' if mode['pendingDecisions'] == 1 else 'decisões pendentes'
+            assert f"{mode['label']} · {mode['n']}/{mode['coverageTotal']} {bouts} com nota final · {corrected}" in pages[0]
+            assert f"{mode['label']} · {corrected} · {mode['pendingDecisions']} {decisions}" in quality_page
         for criterion in mode['criteria']:
             prefix = f"{mode['label']} · {criterion['code']} /{criterion['max']} n = {criterion['n']} VadeChat"
             expected = (rf"{re.escape(prefix)} {source_value(criterion['vc'], 1)} / {criterion['max']} "
@@ -119,11 +135,11 @@ def verify(report):
     assert source_roles == [row['role'] for row in rows], 'Operation roles and order differ from the source'
     assert len(set(source_roles)) == len(source_roles) > 0, 'Missing or duplicate operation roles in the source'
     for row, part in zip(rows, parts[2::2], strict=True):
-        counts = re.match(r'(\d+) tentativas?; (\d+) falhas/incertas ', part)
+        counts = re.match(r'(\d+) tentativas?; (\d+) (?:falha/incerta|falhas/incertas) ', part)
         assert counts and tuple(map(int, counts.groups())) == (row['attempts'], row['failedOrUncertain']), row['role']
         tokens = [row[field] for field in ('tokensIn','tokensOut','tokensTotal')]
         expected_tokens = ' / '.join('desconhecido' if token is None else f'{token:,}'.replace(',','.') for token in tokens)
-        assert f'falhas/incertas {expected_tokens} ' in part
+        assert part.startswith(f'{expected_tokens} ', counts.end()), row['role']
         if all(token is not None for token in tokens):
             assert tokens[0]+tokens[1] == tokens[2]
         cost = 'desconhecido' if row['providerCostUsd'] is None else f"US$ {fmt(row['providerCostUsd'],6)}"
@@ -147,7 +163,7 @@ def verify(report):
         assert data['source'][key] in pages[0]
     execution = re.escape(data['source']['executionId'])
     revision = data['source']['revision']
-    assert re.search(rf"\bExecução {execution} · revisão {revision}\b", ' '.join(pages[conclusions_index:])), 'Execution or revision differs from the source'
+    assert re.search(rf"\bExecução {execution} · revisão {revision}\b", conclusions), 'Execution or revision differs from the source'
     assert data['runDate'] in pages[0]
     if final_scores:
         assert 'As notas finais incluem as correções validadas.' in conclusions

@@ -24,6 +24,8 @@ pdf = load_module('executive_pdf', 'executive-pdf.py')
 
 
 class ExecutiveValuesTest(unittest.TestCase):
+    overview_header = 'Modo Resultado por vitórias Média V / A Cobertura Pend. / inconcl. / desat. '
+
     def test_source_distinguishes_missing_cells_from_zero(self):
         mode = {
             'label': 'Ágil', 'n': 2, 'coverageTotal': 5, 'pendingJudgments': 3,
@@ -34,6 +36,32 @@ class ExecutiveValuesTest(unittest.TestCase):
         for wrong in (row.replace('1 / —', '2 / —'), row.replace('— / 7,5', '0,0 / 7,5')):
             with self.assertRaises(AssertionError):
                 source.verify_score_row(mode, wrong, '')
+
+    def test_source_requires_exact_conclusion_mean_with_fractional_coverage(self):
+        mode = {
+            'label': 'Ágil', 'n': 2, 'coverageTotal': 3, 'pendingJudgments': 1,
+            'inconclusive': 0, 'outdated': 0, 'vcMean': 8.20, 'opponentMean': 6.00,
+            'wins': 1, 'ties': 1, 'losses': 0,
+        }
+        overview = self.overview_header + 'Ágil Parcial · Vitória do VadeChat 1 vitória, 1 empate e 0 derrotas 8,2 / 6,0 2/3 (66,7%) 1 / 0 / 0'
+        conclusion = 'Ágil · Parcial · Vitória do VadeChat. VadeChat com 1 vitória, 1 empate e 0 derrotas. Em 2 embates, média 8,20 contra 6,00.'
+        source.verify_score_row(mode, overview, conclusion)
+        with self.assertRaisesRegex(AssertionError, 'Conclusion differs'):
+            source.verify_score_row({**mode, 'vcMean': 8.204}, overview, conclusion)
+        with self.assertRaisesRegex(AssertionError, 'Conclusion differs'):
+            source.verify_score_row(mode, overview, conclusion.replace('Parcial · ', ''))
+
+    def test_source_distinguishes_no_comparable_bouts_from_a_tie(self):
+        mode = {
+            'label': 'Ágil', 'n': 0, 'coverageTotal': 5, 'pendingJudgments': 0,
+            'inconclusive': 5, 'outdated': 0, 'vcMean': None, 'opponentMean': None,
+            'wins': None, 'ties': None, 'losses': None,
+        }
+        overview = self.overview_header + 'Ágil Sem embates comparáveis Sem dados / Sem dados 0/5 (0%) 0 / 5 / 0'
+        conclusion = 'Ágil · nenhum embate comparável.'
+        source.verify_score_row(mode, overview, conclusion)
+        with self.assertRaises(AssertionError):
+            source.verify_score_row(mode, overview.replace('Sem embates comparáveis', 'Empate'), conclusion)
 
     def test_pdf_renders_unknown_averages_and_counts_without_fabricating_zeros(self):
         catalog = json.loads((SCRIPTS.parent / 'content/reports.json').read_text(encoding='utf-8'))
