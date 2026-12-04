@@ -8,6 +8,9 @@ const origin = 'http://localhost:4198';
 const archive = path.resolve('out');
 const output = 'tmp/weekly-ui';
 const route = '/relatorios/resumo-benchmarks-vadechat-2026-11-19/';
+const catalog = JSON.parse(await readFile('content/reports.json', 'utf8'));
+const latest = [...catalog.reports].sort((a,b) => b.date.localeCompare(a.date))[0];
+const latestRoute = `/relatorios/${latest.id}/`;
 const manualHash = '#teste-manual-cartorario';
 const summaryHash = '#resumo-da-semana';
 const title = 'Resumo da semana · VadeChat × 3 IAs e Teste jurídico cartorário manual com Qwen4 e Opus 5.5';
@@ -158,6 +161,9 @@ try {
       assert.equal(await page.getByRole('tablist').count(), 0);
       assert.equal(await page.locator('.weekly-values tbody tr').count(), 6);
       await page.goto(origin);
+      const activeReport = page.locator('.timeline a[aria-current="page"]');
+      assert.equal(await activeReport.getAttribute('href'), latestRoute);
+      if (latestRoute !== route) await page.locator(`.timeline a[href="${route}"]`).click();
       await page.getByRole('tab', { name: 'Resumo da semana', selected: true }).waitFor();
     }
     await page.goto(origin + route);
