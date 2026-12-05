@@ -184,6 +184,11 @@ try{
    await page.emulateMedia({media:'print'});
    assert(await benchmarkPanel.isVisible() && await timingPanel.isVisible());
    assert(await timingPanel.getByText('Como foi medido',{exact:true}).filter({visible:true}).isVisible());
+   assert.equal(await timingPanel.evaluate(panel=>getComputedStyle(panel).breakBefore),'page');
+   const criteriaHeading=benchmarkPanel.getByRole('heading',{name:'Onde os pontos foram obtidos',exact:true});
+   assert.equal(await criteriaHeading.evaluate(heading=>getComputedStyle(heading).breakAfter),'avoid');
+   assert(await benchmarkPanel.locator('.benchmark-table-wrap').evaluateAll(tables=>
+    tables.every(table=>getComputedStyle(table).breakInside==='avoid')));
    await page.emulateMedia({media:'screen'});
    await page.goto(`${base}/relatorios/${id}/#latency-questions`);
    await page.reload();

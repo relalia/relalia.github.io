@@ -120,6 +120,9 @@
   .report-tabs { display: none; }
   .report-tab-panel[hidden] { display: block!important; }
   .report-tab-panel:focus-visible { outline: none; }
+  .report-tab-panel .executive-results h4 { break-after: avoid; }
+  .report-tab-panel .executive-results .benchmark-table-wrap { break-inside: avoid; }
+  #tempo-de-resposta { break-before: page; }
   .manual-legal-track { print-color-adjust: exact; }
   .manual-legal h3, .manual-legal h4, .manual-legal-questions summary { break-after: avoid; }
   .manual-legal-scores, .manual-legal-chart, .manual-legal-actions li, .manual-legal-questions details { break-inside: avoid; }
