@@ -56,6 +56,7 @@ export interface Finding {
 export interface Report {
   executive?: ExecutiveBenchmark;
   latency?: LatencyBenchmark;
+  responseTimeTest?: ResponseTimeTest;
   benchmarkSources?: { reportId: string; label: string }[];
   manualLegalTest?: ManualLegalTest;
   overviewId?: string;
@@ -111,6 +112,13 @@ export interface LatencyBenchmark {
   opponent: LatencyParticipant & { model: string };
   scaleSeconds: number;
   questions: { label: string; vadechatMs: number; opponentMs: number }[];
+}
+
+export interface ResponseTimeTest extends LatencyBenchmark {
+  source: string;
+  executionId: string;
+  pleno: LatencyParticipant;
+  questions: (LatencyBenchmark['questions'][number] & { id: string; plenoMs: number })[];
 }
 
 export type TimelineReport = Pick<Report, 'id' | 'date' | 'dateNote' | 'title' | 'module' | 'count'> & { dateLabel: string };

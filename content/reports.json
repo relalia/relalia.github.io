@@ -7749,6 +7749,14 @@
           "path": "/originals/reports/benchmark-chatgpt-6-2-sol-2026-12-04-results.pdf",
           "originalName": "Relalia-run-2026-12-04-0b058fbd-342e-4088-b737-23460fef6f1b-results.pdf",
           "sha256": "be4c4e1ece90c8ee275cb649ab4c9743c6f3d01bf3b3bb707e2602295f29aa55"
+        },
+        {
+          "label": "Teste de tempo de resposta · PDF original",
+          "kind": "pdf",
+          "origin": "original",
+          "path": "/originals/reports/vadechat-chatgpt-6-2-sol-tempo-de-resposta-2026-12-04.pdf",
+          "originalName": "Relalia-tempo-de-resposta-53ad4061.pdf",
+          "sha256": "43b0e9841e39acca30944bb7baa564a63cce5625ac4c9a6125337a2946f0c34e"
         }
       ],
       "findings": [],
@@ -7973,6 +7981,64 @@
           },
           "note": "Os subtotais referem-se ao plano atual. O adversário compartilhado é contado uma vez por tentativa. A duração soma as tentativas de cada papel."
         }
+      },
+      "responseTimeTest": {
+        "source": "/originals/reports/vadechat-chatgpt-6-2-sol-tempo-de-resposta-2026-12-04.pdf",
+        "executionId": "53ad4061-b33a-43d3-ae28-b14b6273690a",
+        "vadechat": {
+          "label": "VadeChat Ágil",
+          "meanMs": 16899,
+          "totalMs": 84493
+        },
+        "pleno": {
+          "label": "VadeChat Pleno",
+          "meanMs": 25120,
+          "totalMs": 125602
+        },
+        "opponent": {
+          "label": "ChatGPT 6.2 Sol",
+          "model": "openai/gpt-6.2-sol",
+          "meanMs": 16228,
+          "totalMs": 81140
+        },
+        "scaleSeconds": 40,
+        "questions": [
+          {
+            "id": "575c6e99-c5ce-4ec2-995c-07361c9747eb",
+            "label": "Procuração pública",
+            "vadechatMs": 18183,
+            "plenoMs": 22223,
+            "opponentMs": 12236
+          },
+          {
+            "id": "d73802b3-c719-4645-b1bc-a1361cec4cb9",
+            "label": "Documentos da Junta Comercial no registro de imóveis",
+            "vadechatMs": 19883,
+            "plenoMs": 21453,
+            "opponentMs": 28236
+          },
+          {
+            "id": "1287b1db-adef-4034-899c-d3223f560b7a",
+            "label": "Partilha de bens no divórcio por escritura pública",
+            "vadechatMs": 16407,
+            "plenoMs": 23422,
+            "opponentMs": 23166
+          },
+          {
+            "id": "4cfcac03-cd8d-4782-988f-c4e99f9a4aa3",
+            "label": "Retificação de registro ou averbação",
+            "vadechatMs": 16161,
+            "plenoMs": 38068,
+            "opponentMs": 5484
+          },
+          {
+            "id": "b76b9ae9-a1a2-44fd-b05e-412a0d6b14fa",
+            "label": "Ingresso de penhora no registro de imóveis",
+            "vadechatMs": 13859,
+            "plenoMs": 20436,
+            "opponentMs": 12016
+          }
+        ]
       }
     }
   ],

@@ -298,6 +298,21 @@ test('benchmark generation preserves a valid record for each mode',()=>{
   pleno.attempts=-1;
   assert.throws(()=>validateData(next),/Invalid benchmark generation metrics/);
 });
+test('the companion response time test preserves its own PDF, model and comparable totals',()=>{
+  const next=structuredClone(data);
+  const report=next.reports.find(report=>report.id==='benchmark-chatgpt-6-2-sol-2026-12-04');
+  const timing=report.responseTimeTest;
+  assert.doesNotThrow(()=>validateData(next));
+  timing.opponent.totalMs+=1;
+  assert.throws(()=>validateData(next),/Invalid response time totals/);
+  timing.opponent.totalMs-=1;
+  const model=timing.opponent.model;
+  timing.opponent.model='openai/gpt-6.1-sol';
+  assert.throws(()=>validateData(next),/Response time opponent differs/);
+  timing.opponent.model=model;
+  timing.source=report.executive.source.path;
+  assert.throws(()=>validateData(next),/Missing response time PDF/);
+});
 test('original Atlas images and description-only EV-27 preserved',()=>{
   const atlas=data.evidence.filter(e=>e.reportId==='atlas');assert.equal(atlas.filter(e=>e.kind==='image').length,43);assert.equal(atlas.find(e=>e.id==='EV-27').path,null);
   assert.equal(data.reports.find(r=>r.id==='today').findings.length,4);

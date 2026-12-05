@@ -2,12 +2,13 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 
-const tabs = [
-  { panelId: 'resumo-da-semana', label: 'Resumo da semana' },
-  { panelId: 'teste-manual-cartorario', label: 'Teste jurídico cartorário manual' },
-] as const;
+interface ReportTab {
+  panelId: string;
+  label: string;
+  content: ReactNode;
+}
 
-function fragmentTarget(group: HTMLElement) {
+function fragmentTarget(group: HTMLElement, tabs: readonly ReportTab[]) {
   if (!location.hash) return { index: 0 };
   let id: string;
   try {
@@ -18,17 +19,17 @@ function fragmentTarget(group: HTMLElement) {
   const target = document.getElementById(id);
   if (!target || !group.contains(target)) return null;
 
-  const panel = target.closest('.weekly-tab-panel');
+  const panel = target.closest('.report-tab-panel');
   const index = tabs.findIndex(({ panelId }) => panelId === panel?.id);
   if (index < 0) return null;
   return { index, anchor: target === panel ? undefined : target };
 }
 
-export default function WeeklyReportTabs({ summary, manual }: { summary: ReactNode; manual: ReactNode }) {
+export default function ReportTabs({ tabs, expandDetailsForPrint }: { tabs: readonly ReportTab[]; expandDetailsForPrint?: string }) {
   const [selected, setSelected] = useState(0);
   const group = useRef<HTMLDivElement>(null);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
-  const manualPanel = useRef<HTMLDivElement>(null);
+  const printPanel = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const container = group.current;
@@ -37,7 +38,7 @@ export default function WeeklyReportTabs({ summary, manual }: { summary: ReactNo
 
     const syncLocation = (initial = false) => {
       cancelAnimationFrame(frame);
-      const match = fragmentTarget(container);
+      const match = fragmentTarget(container, tabs);
       if (!match) return;
       const { index, anchor } = match;
       setSelected(index);
@@ -60,8 +61,8 @@ export default function WeeklyReportTabs({ summary, manual }: { summary: ReactNo
 
     let closed: HTMLDetailsElement[] | undefined;
     function expandForPrint() {
-      if (closed || !manualPanel.current) return;
-      closed = Array.from(manualPanel.current.querySelectorAll<HTMLDetailsElement>('details:not([open])'));
+      if (closed || !printPanel.current) return;
+      closed = Array.from(printPanel.current.querySelectorAll<HTMLDetailsElement>('details:not([open])'));
       closed.forEach(detail => { detail.open = true; });
     }
     function restoreAfterPrint() {
@@ -81,7 +82,7 @@ export default function WeeklyReportTabs({ summary, manual }: { summary: ReactNo
       window.removeEventListener('beforeprint', expandForPrint);
       window.removeEventListener('afterprint', restoreAfterPrint);
     };
-  }, []);
+  }, [tabs]);
 
   function select(index: number) {
     if (index === selected) return;
@@ -106,7 +107,7 @@ export default function WeeklyReportTabs({ summary, manual }: { summary: ReactNo
   }
 
   return <div ref={group}>
-    <div className="weekly-report-tabs" role="tablist" aria-label="Relatórios da edição">
+    <div className="report-tabs" role="tablist" aria-label="Relatórios da edição">
       {tabs.map(({ panelId, label }, index) => <button
         key={panelId}
         ref={button => { buttons.current[index] = button; }}
@@ -120,15 +121,15 @@ export default function WeeklyReportTabs({ summary, manual }: { summary: ReactNo
         onKeyDown={event => moveTab(event, index)}
       >{label}</button>)}
     </div>
-    {tabs.map(({ panelId }, index) => <div
+    {tabs.map(({ panelId, content }, index) => <div
       key={panelId}
-      ref={index === 1 ? manualPanel : undefined}
-      className="weekly-tab-panel"
+      ref={panelId === expandDetailsForPrint ? printPanel : undefined}
+      className="report-tab-panel"
       role="tabpanel"
       id={panelId}
       aria-labelledby={`${panelId}-tab`}
       tabIndex={0}
       hidden={selected !== index}
-    >{index === 0 ? summary : manual}</div>)}
+    >{content}</div>)}
   </div>;
 }

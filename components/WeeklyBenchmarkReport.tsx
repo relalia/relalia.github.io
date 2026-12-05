@@ -4,7 +4,7 @@ import type { Report } from '@/lib/types';
 import { executiveOutcome } from '@/lib/benchmark-outcomes.mjs';
 import { outcomeCoverage, outcomeLabel, outcomeMean as score, outcomeRecord } from './BenchmarkOutcome';
 import ManualLegalTest from './ManualLegalTest';
-import WeeklyReportTabs from './WeeklyReportTabs';
+import ReportTabs from './ReportTabs';
 
 type Sources = NonNullable<Report['benchmarkSources']>;
 const modes = [{ key: 'agil', label: 'Ágil' }, { key: 'pleno', label: 'Pleno' }];
@@ -119,7 +119,10 @@ export default function WeeklyBenchmarkReport({ report, sources }: { report: Rep
   </>;
   return <div className="benchmark weekly-benchmark">
     {report.manualLegalTest
-      ? <WeeklyReportTabs summary={summary} manual={<ManualLegalTest test={report.manualLegalTest}/>}/>
+      ? <ReportTabs expandDetailsForPrint="teste-manual-cartorario" tabs={[
+        { panelId: 'resumo-da-semana', label: 'Resumo da semana', content: summary },
+        { panelId: 'teste-manual-cartorario', label: 'Teste jurídico cartorário manual', content: <ManualLegalTest test={report.manualLegalTest}/> },
+      ]}/>
       : summary}
   </div>;
 }

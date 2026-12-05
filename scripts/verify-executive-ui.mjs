@@ -145,6 +145,44 @@ try{
   }else{assert.equal(await page.locator('.finding').count(),0);assert.equal(await page.getByRole('heading',{name:'UX do VadeChat',exact:true}).count(),0);}
   const [pdf]=await Promise.all([page.waitForEvent('download'),page.locator('.downloads a[download][href="/reports/'+id+'.pdf"]').click()]);assert.equal(hash(fs.readFileSync(await pdf.path())),hash(fs.readFileSync('public/reports/'+id+'.pdf')));
   const [source]=await Promise.all([page.waitForEvent('download'),page.locator('.downloads a[download][href="'+r.executive.source.path+'"]').click()]);assert.equal(hash(fs.readFileSync(await source.path())),r.executive.source.sha256);
+  if(r.responseTimeTest){
+   const timing=r.responseTimeTest;
+   const benchmarkTab=page.getByRole('tab',{name:'Benchmark',exact:true});
+   const timingTab=page.getByRole('tab',{name:'Tempo de resposta',exact:true});
+   const benchmarkPanel=page.locator('#benchmark');
+   const timingPanel=page.locator('#tempo-de-resposta');
+   assert.equal(await benchmarkTab.getAttribute('aria-selected'),'true');
+   assert(await timingPanel.isHidden());
+   await benchmarkTab.focus();
+   await page.keyboard.press('ArrowRight');
+   assert.equal(await timingTab.getAttribute('aria-selected'),'true');
+   assert(await benchmarkPanel.isHidden());
+   const formatTime=ms=>`${(ms/1000).toLocaleString('pt-BR',{minimumFractionDigits:3,maximumFractionDigits:3})} s`;
+   const averages=timingPanel.getByRole('region',{name:'Tempo médio até a resposta completa'});
+   for(const participant of [timing.vadechat,timing.pleno,timing.opponent]){
+    await averages.getByText(formatTime(participant.meanMs),{exact:true}).waitFor();
+    await averages.getByText(`${formatTime(participant.totalMs)} no total`,{exact:true}).waitFor();
+   }
+   const questionRows=timingPanel.getByRole('listitem');
+   assert.equal(await questionRows.count(),timing.questions.length);
+   for(const [index,question] of timing.questions.entries()){
+    assert.deepEqual(await questionRows.nth(index).locator('strong').allTextContents(),
+     [question.vadechatMs,question.plenoMs,question.opponentMs].map(formatTime));
+   }
+   const latencySource=r.files.find(file=>file.path===timing.source);
+   const [timingDownload]=await Promise.all([page.waitForEvent('download'),timingPanel.locator(`a[download][href="${latencySource.path}"]`).click()]);
+   assert.equal(hash(fs.readFileSync(await timingDownload.path())),latencySource.sha256);
+   if(width===320 || width===1440) await timingPanel.screenshot({path:`${output}/response-time-${width}.png`});
+   await page.emulateMedia({media:'print'});
+   assert(await benchmarkPanel.isVisible() && await timingPanel.isVisible());
+   await page.emulateMedia({media:'screen'});
+   await page.goto(`${base}/relatorios/${id}/#latency-questions`);
+   await page.reload();
+   await timingPanel.waitFor({state:'visible'});
+   await page.waitForFunction(()=>document.activeElement?.id==='latency-questions');
+   await benchmarkTab.click();
+   await benchmarkPanel.waitFor({state:'visible'});
+  }
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1));
   await page.reload();await page.getByRole('heading',{name:r.title,exact:true}).waitFor();
   await page.goto(base+'/');await page.getByRole('heading',{name:latest.title,exact:true}).waitFor();

@@ -47,6 +47,29 @@ def verify_latency_source(report):
                 assert field['value'] == chart_fields[field['label']], 'Searchable finding times differ from the chart'
 
 
+def verify_response_time_test(report):
+    data = report['responseTimeTest']
+    pages = PdfReader(root/'public'/data['source'].lstrip('/')).pages
+    source = '\n'.join(page.extract_text() for page in pages)
+    summary = normalize(source)
+    count = len(data['questions'])
+    year, month, day = report['date'].split('-')
+    assert f'{day}/{month}/{year}, ' in summary
+    assert f'{3 * count}/{3 * count} tentativas encerradas' in summary
+    assert f'Perguntas comparáveis: {count}/{count}.' in summary
+    assert f"Execução {data['executionId']}" in summary
+    for key, label in [('vadechat', data['vadechat']['label']), ('pleno', data['pleno']['label']), ('opponent', f"OpenRouter · {data['opponent']['model']}")]:
+        result = data[key]
+        assert f"{label} {latency_seconds(result['meanMs'])} {count}/{count} {latency_seconds(result['totalMs'])}" in summary, label
+    blocks = re.split(r'\n(\d+) · ID ([\da-f-]+) · [A-Z]+\n', source)
+    assert len(blocks) == count * 3 + 1
+    for index, question in enumerate(data['questions']):
+        number, source_id, question_text = blocks[1 + index * 3:4 + index * 3]
+        assert number == str(index + 1) and source_id == question['id']
+        observed = re.findall(r'^([\d.]+,\d{3} s)\nCompleta$', question_text, re.M)
+        assert observed == [latency_seconds(question[key]) for key in ('vadechatMs', 'plenoMs', 'opponentMs')], source_id
+
+
 def verify_latency_pdf(report, visual, page_count):
     data = report['latency']
     questions = data['questions']
@@ -77,6 +100,8 @@ for report in data['reports']:
     latency = report.get('latency')
     if latency:
         verify_latency_source(report)
+    if report.get('responseTimeTest'):
+        verify_response_time_test(report)
     chart_fields = timing_fields(latency) if latency else {}
     for file in report['files']:
         if file['origin']!='generated' or file['kind']!='pdf':continue

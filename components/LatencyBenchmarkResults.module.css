@@ -5,6 +5,7 @@
 
 .results h3 { margin: 0 0 12px; font-size: 17px; }
 .vadechat { --series: #17645b; --tint: #eef6f2; }
+.pleno { --series: #27639b; --tint: #edf4fa; }
 .opponent { --series: #674696; --tint: #f5f0fa; }
 
 .metrics {
@@ -12,6 +13,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
+.threeMetrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
 .metric {
   display: grid;
@@ -36,6 +38,7 @@
 .result strong { color: #183b3c; }
 
 .chart { margin: 0; padding: clamp(12px, 2vw, 20px); border: 1px solid #dce8e0; border-radius: 14px; }
+.companionChart { margin-top: 18px; }
 .legend { display: flex; flex-wrap: wrap; gap: 7px 16px; margin-bottom: 12px; font-size: 12px; }
 .legend span::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; background: var(--series); }
 
@@ -62,6 +65,7 @@
 .printMethod { display: none; }
 
 @media screen and (max-width: 500px) {
+  .threeMetrics { grid-template-columns: minmax(0, 1fr); }
   .advantageMetrics { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .firstShare { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; }
 }

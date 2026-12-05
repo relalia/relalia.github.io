@@ -93,6 +93,35 @@ function validateLatency(report) {
   assert(report.files.some(file => file.kind === 'pdf' && file.origin === 'original'), `Missing latency source ${report.id}`);
 }
 
+function validateResponseTimeTest(report) {
+  const test = report.responseTimeTest;
+  assert(test && report.executive && report.module === 'VadeChat' &&
+    !['latency', 'benchmarkSources', 'overviewId', 'comparisonId', 'benchmarkId'].some(key => report[key]),
+    `Response time test needs a VadeChat executive benchmark ${report.id}`);
+  assert(test.source !== report.executive.source.path && report.files.some(file =>
+    file.path === test.source && file.kind === 'pdf' && file.origin === 'original'), `Missing response time PDF ${report.id}`);
+  assert(text(test.executionId) && natural(test.scaleSeconds) && test.scaleSeconds > 0 && test.scaleSeconds % 4 === 0,
+    `Invalid response time execution or scale ${report.id}`);
+  const series = [['vadechat', 'vadechatMs'], ['pleno', 'plenoMs'], ['opponent', 'opponentMs']];
+  const {questions} = test;
+  assert(Array.isArray(questions) && questions.length > 0 && questions.every(question =>
+    text(question?.id) && text(question.label) && series.every(([,time]) => natural(question[time]) && question[time] <= test.scaleSeconds * 1000)),
+    `Invalid response time questions ${report.id}`);
+  assert(new Set(questions.map(question => question.id)).size === questions.length, `Duplicate response time question ${report.id}`);
+  for (const [key, time] of series) {
+    const participant = test[key];
+    const total = questions.reduce((sum, question) => sum + question[time], 0);
+    // The PDF displays individual times, totals and means rounded to milliseconds.
+    assert(participant && text(participant.label) && natural(participant.totalMs) && natural(participant.meanMs) &&
+      Math.abs(participant.totalMs - total) <= Math.floor(questions.length / 2) &&
+      2 * Math.abs(participant.meanMs * questions.length - participant.totalMs) <= questions.length + 1,
+      `Invalid response time totals for ${key} in ${report.id}`);
+  }
+  const opponent = report.executive.roles.find(role => role.role === 'Adversário');
+  assert(text(test.opponent.model) && test.opponent.model === opponent?.model && test.opponent.label === report.executive.opponent,
+    `Response time opponent differs from the benchmark ${report.id}`);
+}
+
 function validateManualLegalTest(report) {
   const test = report.manualLegalTest;
   assert(test && report.benchmarkSources && report.module === 'VadeChat', `Manual legal test needs a VadeChat weekly report ${report.id}`);
@@ -149,6 +178,7 @@ export function validateData(data,assetExists=()=>true) {
     }
     if(report.executive) validateExecutive(report);
     if(report.latency) validateLatency(report);
+    if(report.responseTimeTest !== undefined) validateResponseTimeTest(report);
     if(report.manualLegalTest !== undefined) validateManualLegalTest(report);
   }
   for(const report of data.reports.filter(report=>report.benchmarkSources)) {

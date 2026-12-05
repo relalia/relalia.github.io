@@ -358,3 +358,4 @@ afd7d8e4a8244cfa832857d0b39da3a234cf186b39bd5c0fbb2ad4abed80b6fb  reports/vadech
 e14b79b10714df220ce3e3ed0de587fd597e204438c09bfaa58e47708b18d89e  reports/benchmark-sabia-5-2026-11-17-results.pdf
 9dd9330fdfc28b49b219abf2f0e996bd33b4825115c86b649cad60ae41fec692  reports/benchmark-deepseek-v4-1-flash-2026-11-18-results.pdf
 be4c4e1ece90c8ee275cb649ab4c9743c6f3d01bf3b3bb707e2602295f29aa55  reports/benchmark-chatgpt-6-2-sol-2026-12-04-results.pdf
+43b0e9841e39acca30944bb7baa564a63cce5625ac4c9a6125337a2946f0c34e  reports/vadechat-chatgpt-6-2-sol-tempo-de-resposta-2026-12-04.pdf
