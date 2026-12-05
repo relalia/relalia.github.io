@@ -166,8 +166,16 @@ try{
    const questionRows=timingPanel.getByRole('listitem');
    assert.equal(await questionRows.count(),timing.questions.length);
    for(const [index,question] of timing.questions.entries()){
-    assert.deepEqual(await questionRows.nth(index).locator('strong').allTextContents(),
-     [question.vadechatMs,question.plenoMs,question.opponentMs].map(formatTime));
+    const row=questionRows.nth(index);
+    const times=[question.vadechatMs,question.plenoMs,question.opponentMs];
+    assert.deepEqual(await row.locator('strong').allTextContents(),times.map(formatTime));
+    const bars=await row.locator('[aria-hidden="true"] > span').evaluateAll(elements=>elements.map(element=>({
+     width:element.getBoundingClientRect().width, track:element.parentElement.clientWidth,
+    })));
+    assert.equal(bars.length,times.length);
+    for(const [series,bar] of bars.entries()){
+     assert(bar.track>0 && Math.abs(bar.width-bar.track*times[series]/(timing.scaleSeconds*1000))<1, `Inaccurate response time bar at ${width}px`);
+    }
    }
    const latencySource=r.files.find(file=>file.path===timing.source);
    const [timingDownload]=await Promise.all([page.waitForEvent('download'),timingPanel.locator(`a[download][href="${latencySource.path}"]`).click()]);
@@ -175,12 +183,21 @@ try{
    if(width===320 || width===1440) await timingPanel.screenshot({path:`${output}/response-time-${width}.png`});
    await page.emulateMedia({media:'print'});
    assert(await benchmarkPanel.isVisible() && await timingPanel.isVisible());
+   assert(await timingPanel.getByText('Como foi medido',{exact:true}).filter({visible:true}).isVisible());
    await page.emulateMedia({media:'screen'});
    await page.goto(`${base}/relatorios/${id}/#latency-questions`);
    await page.reload();
    await timingPanel.waitFor({state:'visible'});
    await page.waitForFunction(()=>document.activeElement?.id==='latency-questions');
+   if(mobile){
+    assert(await page.locator('#latency-questions').evaluate(element=>
+     element.getBoundingClientRect().top>=document.querySelector('.report-header').getBoundingClientRect().bottom));
+   }
    await benchmarkTab.click();
+   await benchmarkPanel.waitFor({state:'visible'});
+   await page.goBack();
+   await timingPanel.waitFor({state:'visible'});
+   await page.goForward();
    await benchmarkPanel.waitFor({state:'visible'});
   }
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1));

@@ -303,6 +303,10 @@ test('the companion response time test preserves its own PDF, model and comparab
   const report=next.reports.find(report=>report.id==='benchmark-chatgpt-6-2-sol-2026-12-04');
   const timing=report.responseTimeTest;
   assert.doesNotThrow(()=>validateData(next));
+  const executionId=timing.executionId;
+  timing.executionId=executionId.slice(0,8);
+  assert.throws(()=>validateData(next),/Invalid response time execution/);
+  timing.executionId=executionId;
   timing.opponent.totalMs+=1;
   assert.throws(()=>validateData(next),/Invalid response time totals/);
   timing.opponent.totalMs-=1;

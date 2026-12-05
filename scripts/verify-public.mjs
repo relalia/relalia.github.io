@@ -12,6 +12,10 @@ function readReport(artifact, report) {
   if (html.includes('teste-manual-cartorario-titulo') !== Boolean(report.manualLegalTest)) {
     throw Error(`Unexpected manual legal test in ${artifact}`);
   }
+  if (html.includes('tempo-de-resposta-titulo') !== Boolean(report.responseTimeTest) ||
+    (report.responseTimeTest && !html.includes(report.responseTimeTest.source))) {
+    throw Error(`Unexpected response time test or missing PDF link in ${artifact}`);
+  }
   return html;
 }
 validateData(data,p=>exists(p.slice(1)));

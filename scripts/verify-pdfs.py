@@ -1,6 +1,8 @@
 """Check extractable generated PDF content and protect original paths."""
 from pathlib import Path
 from executive_values import fmt as executive_fmt, outcome_record
+import hashlib
+import io
 import json
 import re
 from pypdf import PdfReader
@@ -49,15 +51,21 @@ def verify_latency_source(report):
 
 def verify_response_time_test(report):
     data = report['responseTimeTest']
-    pages = PdfReader(root/'public'/data['source'].lstrip('/')).pages
-    source = '\n'.join(page.extract_text() for page in pages)
+    attachment = next((file for file in report['files'] if file['path'] == data['source']), None)
+    assert attachment and attachment['kind'] == 'pdf' and attachment['origin'] == 'original', 'Missing original response time PDF'
+    path = (root/'public'/attachment['path'].lstrip('/')).resolve()
+    assert path.is_relative_to((root/'public'/'originals').resolve()), 'Response time PDF path escapes the originals directory'
+    original = path.read_bytes()
+    assert hashlib.sha256(original).hexdigest() == attachment['sha256'], 'Response time PDF digest differs from the catalog'
+    source = '\n'.join(page.extract_text() for page in PdfReader(io.BytesIO(original)).pages)
     summary = normalize(source)
     count = len(data['questions'])
     year, month, day = report['date'].split('-')
-    assert f'{day}/{month}/{year}, ' in summary
-    assert f'{3 * count}/{3 * count} tentativas encerradas' in summary
+    attempts = 3 * count
+    assert re.search(rf'^{day}/{month}/{year}, \d{{2}}:\d{{2}}:\d{{2}} · Encerrado · {attempts}/{attempts} tentativas encerradas$', source, re.M)
     assert f'Perguntas comparáveis: {count}/{count}.' in summary
-    assert f"Execução {data['executionId']}" in summary
+    executions = re.findall(r'^Execução ([\da-f-]+)$', source, re.M)
+    assert executions == [data['executionId']], 'Response time execution differs from the source'
     for key, label in [('vadechat', data['vadechat']['label']), ('pleno', data['pleno']['label']), ('opponent', f"OpenRouter · {data['opponent']['model']}")]:
         result = data[key]
         assert f"{label} {latency_seconds(result['meanMs'])} {count}/{count} {latency_seconds(result['totalMs'])}" in summary, label

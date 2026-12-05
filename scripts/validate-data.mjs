@@ -98,9 +98,10 @@ function validateResponseTimeTest(report) {
   assert(test && report.executive && report.module === 'VadeChat' &&
     !['latency', 'benchmarkSources', 'overviewId', 'comparisonId', 'benchmarkId'].some(key => report[key]),
     `Response time test needs a VadeChat executive benchmark ${report.id}`);
-  assert(test.source !== report.executive.source.path && report.files.some(file =>
+  assert(text(test.source) && test.source.startsWith('/originals/') && test.source !== report.executive.source.path && report.files.some(file =>
     file.path === test.source && file.kind === 'pdf' && file.origin === 'original'), `Missing response time PDF ${report.id}`);
-  assert(text(test.executionId) && natural(test.scaleSeconds) && test.scaleSeconds > 0 && test.scaleSeconds % 4 === 0,
+  assert(typeof test.executionId === 'string' && /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(test.executionId) &&
+    natural(test.scaleSeconds) && test.scaleSeconds > 0 && test.scaleSeconds % 4 === 0,
     `Invalid response time execution or scale ${report.id}`);
   const series = [['vadechat', 'vadechatMs'], ['pleno', 'plenoMs'], ['opponent', 'opponentMs']];
   const {questions} = test;
