@@ -165,7 +165,28 @@ export default function AccessGate({ children }: { children: React.ReactNode }) 
     <p className="access-description">Digite a senha compartilhada para consultar os relatórios. A liberação dura até oito horas.</p>
     <form onSubmit={submit}>
       <label htmlFor="access-password">Senha</label>
-      <div className="access-password"><input ref={input} id="access-password" name="password" type={shown ? 'text' : 'password'} autoComplete="current-password" required disabled={!ready || busy} aria-describedby="access-message" /><button type="button" className="action" disabled={!ready || busy} aria-label={shown ? 'Ocultar senha' : 'Mostrar senha'} aria-pressed={shown} onClick={() => setShown(!shown)}>{shown ? 'Ocultar' : 'Mostrar'}</button></div>
+      <div className="access-password">
+        <input ref={input} id="access-password" name="password" type={shown ? 'text' : 'password'} autoComplete="current-password" required disabled={!ready || busy} aria-describedby="access-message" />
+        <button
+          type="button"
+          className="action access-visibility"
+          disabled={!ready || busy}
+          aria-label={shown ? 'Ocultar senha' : 'Mostrar senha'}
+          aria-controls="access-password"
+          onClick={() => setShown(visible => !visible)}
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+            {shown ? (
+              <path d="M10.7 6.1A12 12 0 0 1 12 6c6.4 0 10 6 10 6a16 16 0 0 1-2.4 2.9M6.6 7.6A17 17 0 0 0 2 12s3.6 6 10 6c1.5 0 3-.3 4.3-.9M10 10a2.8 2.8 0 0 0 4 4M3 3l18 18" />
+            ) : (
+              <>
+                <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z" />
+                <circle cx="12" cy="12" r="2.8" />
+              </>
+            )}
+          </svg>
+        </button>
+      </div>
       <button className="action primary access-submit" disabled={!ready || busy} type="submit">{busy ? 'Verificando…' : 'Entrar'}</button>
     </form>
     <p id="access-message" role="status" aria-live="polite" aria-atomic="true">{message}</p>
