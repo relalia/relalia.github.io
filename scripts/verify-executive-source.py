@@ -1,4 +1,5 @@
 """Verify catalog aggregates against the supplied PDF, not individual judgments."""
+from decimal import Decimal
 from pathlib import Path
 import hashlib
 import json
@@ -156,9 +157,11 @@ def verify(report):
     assert len({mode for mode, _ in generation}) == len(generation) == len(data['modes']), 'Missing or duplicate generation modes'
     for row in generation_rows:
         assert all(row[field] is None for field in ['tokensIn','tokensOut','costUsd','seconds'])
-    budget=data['operations']['budget']
+    budget = data['operations']['budget']
     assert f"Orçamento local OpenRouter: US$ {fmt(budget['limitUsd'],6)} · consumo/reservas: US$ {fmt(budget['consumedReservedUsd'],6)} · saldo após reservas: US$ {fmt(budget['remainingUsd'],6)}" in conclusions
-    assert abs(budget['limitUsd']-budget['consumedReservedUsd']-budget['remainingUsd']) < 1e-10
+    limit, consumed, remaining = (Decimal(str(budget[key])) for key in ('limitUsd', 'consumedReservedUsd', 'remainingUsd'))
+    # The source displays the three amounts at six decimal places.
+    assert abs(limit - consumed - remaining) <= Decimal('0.000001'), 'Source budget does not balance at displayed precision'
     for key in ['series','runId']:
         assert data['source'][key] in pages[0]
     execution = re.escape(data['source']['executionId'])

@@ -2164,5 +2164,11 @@
     "originalName": "Relalia-tempo-de-resposta-53ad4061.pdf",
     "bytes": 68248,
     "sha256": "43b0e9841e39acca30944bb7baa564a63cce5625ac4c9a6125337a2946f0c34e"
+  },
+  {
+    "path": "/originals/reports/benchmark-claude-opus-5-5-2026-12-07-results.pdf",
+    "originalName": "Relalia-run-2026-12-07-cfc9cb3e-3e36-459c-ae22-f7ab3628f513-results.pdf",
+    "bytes": 85321,
+    "sha256": "2cc2c22bc0ed5e6d5f5b50fd767792203d2dc55d3d5c76e8c57a6426d665276d"
   }
 ]

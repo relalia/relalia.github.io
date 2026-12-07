@@ -8040,6 +8040,259 @@
           }
         ]
       }
+    },
+    {
+      "id": "benchmark-claude-opus-5-5-2026-12-07",
+      "date": "2026-12-07",
+      "title": "Benchmark VadeChat × Claude Opus 5.5",
+      "module": "VadeChat",
+      "status": "Rodada final",
+      "count": "5 perguntas · 10 embates comparáveis",
+      "summary": "O VadeChat empatou no Ágil, com média de 7,80 ante 7,60 do Claude Opus 5.5. No Pleno, venceu por três vitórias a uma, com um empate e média de 8,20 ante 7,80.",
+      "highlights": [
+        "Ágil · dois embates vencidos por cada lado e um empate.",
+        "Pleno · vantagem de 0,40 ponto na média e três vitórias em cinco embates.",
+        "Dez revisões concluídas. Dois embates corrigidos no Ágil e nenhum no Pleno."
+      ],
+      "files": [
+        {
+          "label": "Síntese de resultados · complementar ao original",
+          "kind": "pdf",
+          "origin": "generated",
+          "path": "/reports/benchmark-claude-opus-5-5-2026-12-07.pdf"
+        },
+        {
+          "label": "Benchmark · PDF executivo original",
+          "kind": "pdf",
+          "origin": "original",
+          "path": "/originals/reports/benchmark-claude-opus-5-5-2026-12-07-results.pdf",
+          "originalName": "Relalia-run-2026-12-07-cfc9cb3e-3e36-459c-ae22-f7ab3628f513-results.pdf",
+          "sha256": "2cc2c22bc0ed5e6d5f5b50fd767792203d2dc55d3d5c76e8c57a6426d665276d"
+        }
+      ],
+      "findings": [],
+      "executive": {
+        "scoreBasis": "final",
+        "title": "Anthropic / anthropic/claude-opus-5.5 · Ágil e Pleno · Rodada 1",
+        "runDate": "2026-12-07",
+        "questions": 5,
+        "scaleMax": 10,
+        "opponent": "Claude Opus 5.5",
+        "roles": [
+          {
+            "role": "Produto avaliado · Ágil e Pleno",
+            "platform": "VadeChat",
+            "model": null
+          },
+          {
+            "role": "Adversário",
+            "platform": "Anthropic",
+            "model": "anthropic/claude-opus-5.5"
+          },
+          {
+            "role": "Juiz",
+            "platform": "OpenAI",
+            "model": "openai/gpt-6.2-sol"
+          },
+          {
+            "role": "Revisor",
+            "platform": "OpenAI",
+            "model": "openai/gpt-6.1-sol"
+          }
+        ],
+        "modes": [
+          {
+            "key": "agil",
+            "label": "Ágil",
+            "vcMean": 7.8,
+            "opponentMean": 7.6,
+            "wins": 2,
+            "ties": 1,
+            "losses": 2,
+            "n": 5,
+            "coverageTotal": 5,
+            "pendingJudgments": 0,
+            "inconclusive": 0,
+            "outdated": 0,
+            "contradictionsVc": 0,
+            "contradictionsOpponent": 0,
+            "abstentionsVc": 0,
+            "abstentionsOpponent": 0,
+            "reviewsCompleted": 5,
+            "reviewsTotal": 5,
+            "pendingReviews": 0,
+            "contests": 0,
+            "pendingDecisions": 0,
+            "correctedBouts": 2,
+            "criteria": [
+              {
+                "code": "C1",
+                "label": "Conclusão e orientação prática",
+                "max": 4,
+                "vc": 3.8,
+                "opponent": 3.4,
+                "n": 5
+              },
+              {
+                "code": "C2",
+                "label": "Fundamentação e informações essenciais",
+                "max": 4,
+                "vc": 2.8,
+                "opponent": 3,
+                "n": 5
+              },
+              {
+                "code": "C3",
+                "label": "Condições, limites e ressalvas",
+                "max": 2,
+                "vc": 1.2,
+                "opponent": 1.2,
+                "n": 5
+              }
+            ]
+          },
+          {
+            "key": "pleno",
+            "label": "Pleno",
+            "vcMean": 8.2,
+            "opponentMean": 7.8,
+            "wins": 3,
+            "ties": 1,
+            "losses": 1,
+            "n": 5,
+            "coverageTotal": 5,
+            "pendingJudgments": 0,
+            "inconclusive": 0,
+            "outdated": 0,
+            "contradictionsVc": 0,
+            "contradictionsOpponent": 0,
+            "abstentionsVc": 0,
+            "abstentionsOpponent": 0,
+            "reviewsCompleted": 5,
+            "reviewsTotal": 5,
+            "pendingReviews": 0,
+            "contests": 0,
+            "pendingDecisions": 0,
+            "correctedBouts": 0,
+            "criteria": [
+              {
+                "code": "C1",
+                "label": "Conclusão e orientação prática",
+                "max": 4,
+                "vc": 4,
+                "opponent": 3.6,
+                "n": 5
+              },
+              {
+                "code": "C2",
+                "label": "Fundamentação e informações essenciais",
+                "max": 4,
+                "vc": 3.2,
+                "opponent": 3.2,
+                "n": 5
+              },
+              {
+                "code": "C3",
+                "label": "Condições, limites e ressalvas",
+                "max": 2,
+                "vc": 1,
+                "opponent": 1,
+                "n": 5
+              }
+            ]
+          }
+        ],
+        "insights": [
+          {
+            "title": "Claude Opus à frente em C2 no Ágil",
+            "text": "Em fundamentação e informações essenciais, o VadeChat marcou 2,8 de 4 e o Claude Opus 5.5 marcou 3,0. Em conclusão e orientação prática, o VadeChat marcou 3,8 ante 3,4."
+          },
+          {
+            "title": "Pleno atinge a nota máxima em C1",
+            "text": "Em conclusão e orientação prática, o VadeChat marcou 4,0 de 4 ante 3,6 do Claude Opus 5.5. Os dois participantes tiveram a mesma média em C2 e em C3."
+          },
+          {
+            "title": "Dez revisões concluídas",
+            "text": "A revisão corrigiu dois embates no Ágil e nenhum no Pleno. A fonte registra zero contestações, decisões pendentes ou contradições essenciais nos embates comparáveis."
+          }
+        ],
+        "precisionNote": "Médias finais com duas casas, conforme a p. 3. Médias por critério com uma casa, conforme a p. 2.",
+        "caveat": "Cada modo reúne cinco embates com notas finais. O resultado segue o número de vitórias. As médias do adversário são calculadas separadamente para cada modo.",
+        "limitations": [
+          "Os resultados se limitam às cinco perguntas da rodada. A avaliação jurídica depende das respostas, das referências e dos pareceres individuais.",
+          "A fonte reúne embates concluídos por revisão ou decisão registrada. Os modelos internos do VadeChat não são informados.",
+          "O aplicativo e o relatório técnico completo reúnem as evidências, versões, prompts e histórico."
+        ],
+        "sourceStatusNote": "O PDF executivo apresenta os resultados agregados. As conclusões começam na p. 3 e continuam na p. 4.",
+        "source": {
+          "path": "/originals/reports/benchmark-claude-opus-5-5-2026-12-07-results.pdf",
+          "sha256": "2cc2c22bc0ed5e6d5f5b50fd767792203d2dc55d3d5c76e8c57a6426d665276d",
+          "pages": 4,
+          "conclusionsPage": 3,
+          "series": "relalia-442-pair/1",
+          "runId": "run-2026-12-07-cfc9cb3e-3e36-459c-ae22-f7ab3628f513",
+          "executionId": "135100d6-d7d9-413c-ac87-dd8df27e21d3",
+          "revision": 340
+        },
+        "operations": {
+          "rows": [
+            {
+              "role": "Adversário",
+              "attempts": 5,
+              "failedOrUncertain": 0,
+              "tokensIn": 307,
+              "tokensOut": 10815,
+              "tokensTotal": 11122,
+              "providerCostUsd": 0.217528,
+              "seconds": 116.6
+            },
+            {
+              "role": "Juiz",
+              "attempts": 10,
+              "failedOrUncertain": 0,
+              "tokensIn": 31242,
+              "tokensOut": 6523,
+              "tokensTotal": 37765,
+              "providerCostUsd": 0.14332,
+              "seconds": 207.8
+            },
+            {
+              "role": "Revisor",
+              "attempts": 10,
+              "failedOrUncertain": 0,
+              "tokensIn": 30695,
+              "tokensOut": 2987,
+              "tokensTotal": 33682,
+              "providerCostUsd": 0.106593,
+              "seconds": 118.6
+            }
+          ],
+          "generation": [
+            {
+              "mode": "Ágil",
+              "attempts": 5,
+              "tokensIn": null,
+              "tokensOut": null,
+              "costUsd": null,
+              "seconds": null
+            },
+            {
+              "mode": "Pleno",
+              "attempts": 5,
+              "tokensIn": null,
+              "tokensOut": null,
+              "costUsd": null,
+              "seconds": null
+            }
+          ],
+          "budget": {
+            "limitUsd": 8,
+            "consumedReservedUsd": 0.467441,
+            "remainingUsd": 7.53256
+          },
+          "note": "Os subtotais referem-se ao plano atual. A duração soma as tentativas de cada papel. O adversário compartilhado é contado uma vez por tentativa. No PDF original, consumo/reservas e saldo exibidos somam US$ 0,000001 a mais que o orçamento."
+        }
+      }
     }
   ],
   "evidence": [
